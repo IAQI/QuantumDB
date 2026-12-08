@@ -2034,12 +2034,88 @@ async fn test_discovery_files() {
     let response = server.get("/sitemap.xml").await;
     response.assert_status_ok();
     assert!(response.header("content-type").to_str().unwrap().starts_with("application/xml"));
+    let sitemap = response.text();
+    assert!(sitemap.contains("<urlset"));
+    assert!(sitemap.contains("/authors?letter=a</loc>"), "sitemap lists the A–Z author index");
+    assert!(!sitemap.contains("<lastmod>"), "lastmod is the rebuild date, so it is left out");
 
     let response = server.get("/google0bfcb07478a021f4.html").await;
     response.assert_status_ok();
     assert_eq!(response.text(), "google-site-verification: google0bfcb07478a021f4.html");
-    assert!(response.text().contains("<urlset"));
 
     let authors: serde_json::Value = server.get("/export/authors.json").await.json();
     assert!(!authors["authors"].as_array().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn test_unknown_paths_are_404_not_401() {
+    let server = setup().await;
+
+    // Unknown paths used to fall through to the auth layer and answer 401.
+    let response = server.get("/no-such-page").await;
+    assert_eq!(response.status_code().as_u16(), 404);
+    let response = server.post("/no-such-page").await;
+    assert_eq!(response.status_code().as_u16(), 404);
+
+    // Protected routes still require a token.
+    let response = server.get("/admin/refresh-stats").await;
+    assert_eq!(response.status_code().as_u16(), 401);
+
+    // Trailing slash → permanent redirect to the canonical, slash-less URL.
+    let response = server.get("/web/authors/some-slug/").await;
+    assert_eq!(response.status_code().as_u16(), 308);
+    assert_eq!(response.header("location"), "/web/authors/some-slug");
+    let response = server.get("/web/authors/?letter=b").await;
+    assert_eq!(response.status_code().as_u16(), 308);
+    assert_eq!(response.header("location"), "/web/authors?letter=b");
+}
+
+#[tokio::test]
+async fn test_author_pages_are_indexable() {
+    let server = setup().await;
+    let unique = uuid::Uuid::new_v4().simple().to_string();
+    // Slugs start with the family name; a "zq" prefix keeps it in a small letter bucket.
+    let family = format!("Zqindex{}", &unique[..8]);
+    let response = server
+        .post("/authors")
+        .json(&serde_json::json!({
+            "full_name": format!("Ada {family}"),
+            "family_name": family,
+            "given_name": "Ada",
+            "creator": "test",
+            "modifier": "test"
+        }))
+        .await;
+    assert!(response.status_code().is_success(), "{}", response.text());
+    let created: serde_json::Value = response.json();
+    let id = created["id"].as_str().unwrap().to_string();
+    // The slug is assigned by a DB trigger and not part of the API model.
+    let pool = common::create_test_pool().await;
+    let slug: String = sqlx::query_scalar("SELECT slug FROM authors WHERE id = $1::uuid")
+        .bind(&id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    // Detail page: own canonical URL and description, no lowercased name parts in JSON-LD.
+    let response = server.get(&format!("/web/authors/{slug}")).await;
+    response.assert_status_ok();
+    let html = response.text();
+    assert!(html.contains(&format!("<link rel=\"canonical\" href=\"{}/authors/{slug}\">", quantumdb::utils::public_base_url())), "canonical");
+    assert!(html.contains(&format!("<meta name=\"description\" content=\"Ada {family} on QuantumDB.")), "description");
+    assert!(!html.contains("givenName") && !html.contains("familyName"));
+
+    // A–Z index: the letter bar on /authors, and plain links on the letter page.
+    let html = server.get("/web/authors").await.text();
+    assert!(html.contains("href=\"/authors?letter=z\""));
+    let html = server.get("/web/authors?letter=z").await.text();
+    assert!(html.contains(&format!("href=\"/authors/{slug}\"")), "author listed under Z");
+    assert!(html.contains(&format!("href=\"{}/authors?letter=z\"", quantumdb::utils::public_base_url())), "letter page is self-canonical");
+
+    // Anything but a single a–z letter is ignored.
+    let html = server.get("/web/authors?letter=zq").await.text();
+    assert!(!html.contains(&format!("href=\"/authors/{slug}\"")));
+    assert!(html.contains(&format!("href=\"{}/authors\">", quantumdb::utils::public_base_url())));
+
+    server.delete(&format!("/authors/{id}")).await;
 }

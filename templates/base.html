@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}QuantumDB{% endblock %}</title>
-    <meta name="description" content="Quantum Computing Conference Database - Track publications, authors, and committees for QIP, QCrypt, and TQC">
+    <meta name="description" content="{% block meta_description %}Open data on the QIP, QCrypt and TQC quantum computing conferences: talks, posters, authors and committee members since 1998.{% endblock %}">
+    {% block canonical %}{% endblock %}
     <link rel="icon" href="/static/images/favicon.ico" sizes="any">
     <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
 
@@ -624,6 +625,28 @@
             padding-bottom: 1px;
         }
         .author-link:hover, .conference-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* A–Z author index (/authors?letter=b) */
+        .author-index-letters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 0.15rem 0.7rem;
+            margin: 0 0 1.5rem;
+            font-family: "IBM Plex Mono", ui-monospace, monospace;
+            font-size: 0.95rem;
+        }
+        .author-index-letters a { color: var(--muted); }
+        .author-index-letters a:hover,
+        .author-index-letters a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+        .author-index-heading small { color: var(--muted); font-size: 0.6em; font-weight: 400; margin-left: 0.4rem; }
+        .author-index {
+            list-style: none;
+            padding: 0;
+            columns: 16rem auto;
+            column-gap: 2rem;
+        }
+        .author-index li { list-style: none; margin: 0 0 0.3rem; break-inside: avoid; }
 
         /* Paper-type pill */
         .ptype {

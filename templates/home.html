@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}QuantumDB - Quantum Computing Conference Database{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::utils::public_base_url() }}/">{% endblock %}
 
 {% block extra_head %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
 
