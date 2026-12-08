@@ -72,11 +72,15 @@ pub async fn fallback(method: Method, uri: Uri) -> Response {
 }
 
 /// `/authors/x/?a=1` → `/authors/x?a=1`. None for `/`, for paths that aren't
-/// slash-terminated, and for anything that would become protocol-relative
-/// (`//host/` → `//host` would be an open redirect).
+/// slash-terminated, and for anything a browser could read as another host:
+/// `//host/` → `//host` is protocol-relative, and browsers treat `\` like `/`,
+/// so `/\host/` → `/\host` is too. Any backslash or control character is refused.
 fn trailing_slash_redirect(uri: &Uri) -> Option<String> {
     let path = uri.path();
     if path.len() <= 1 || !path.ends_with('/') {
+        return None;
+    }
+    if path.bytes().any(|b| b == b'\\' || b.is_ascii_control()) {
         return None;
     }
     let trimmed = path.trim_end_matches('/');
@@ -230,5 +234,10 @@ mod tests {
         // "//evil.example/" → "//evil.example" would be a protocol-relative URL.
         assert_eq!(redirect("//evil.example/"), None);
         assert_eq!(redirect("///"), None);
+        // Browsers read "/\evil.example" as "//evil.example".
+        assert_eq!(redirect("/\\evil.example/"), None);
+        assert_eq!(redirect("/a\\b/"), None);
+        // Percent-encoded backslash stays encoded in Location, so it is a plain path.
+        assert_eq!(redirect("/%5Cevil.example/").as_deref(), Some("/%5Cevil.example"));
     }
 }
