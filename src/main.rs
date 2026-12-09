@@ -209,8 +209,10 @@ async fn main() -> Result<(), sqlx::Error> {
             axum::routing::put(handlers::update_authorship)
                 .delete(handlers::delete_authorship),
         )
-        // Apply authentication middleware to all protected routes
-        .layer(middleware::from_fn(auth_middleware));
+        // Apply authentication middleware to all protected routes. `route_layer`, not
+        // `layer`: a plain layer would also wrap the router's fallback, so every
+        // unknown path (typos, trailing slashes) answered 401 instead of 404.
+        .route_layer(middleware::from_fn(auth_middleware));
 
     // Web routes (HTML pages)
     let web_routes = Router::new()
@@ -231,7 +233,7 @@ async fn main() -> Result<(), sqlx::Error> {
     // Protected web routes (admin operations)
     let protected_web_routes = Router::new()
         .route("/admin/refresh-stats", get(handlers::web::refresh_stats))
-        .layer(middleware::from_fn(auth_middleware));
+        .route_layer(middleware::from_fn(auth_middleware));
 
     // CORS is driven by CORS_ALLOWED_ORIGINS (comma-separated origins). When unset,
     // cross-origin browser requests are disallowed (same-origin requests are
@@ -304,6 +306,8 @@ async fn main() -> Result<(), sqlx::Error> {
         .merge(protected_web_routes)
         .nest("/api/v1", api_routes.merge(protected_api_routes))
         .nest_service("/static", ServeDir::new("static"))
+        // Unknown paths: 308 trailing-slash URLs to their canonical form, else 404.
+        .fallback(handlers::web::fallback)
         .layer(cors)
         .layer(security_headers)
         // gzip when the client accepts it (the full export is ~10 MB of JSON).

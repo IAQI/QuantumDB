@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}Authors - QuantumDB{% endblock %}
+{% block title %}{% if letter.is_empty() %}Authors{% else %}Authors: {{ letter|upper }}{% endif %} - QuantumDB{% endblock %}
+{% block meta_description %}{% if letter.is_empty() %}Index of the {{ total_count }} researchers who gave talks or posters or served on committees at the QIP, QCrypt and TQC quantum computing conferences.{% else %}Researchers whose family name starts with {{ letter|upper }}: {{ index_authors.len() }} authors of talks and posters and committee members at QIP, QCrypt and TQC.{% endif %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::utils::public_base_url() }}/authors{% if !letter.is_empty() %}?letter={{ letter }}{% endif %}">{% endblock %}
 
 {% block content %}
 <article>
@@ -26,10 +28,25 @@
         </form>
     </section>
 
+    <nav class="author-index-letters" aria-label="Browse authors by family name">
+        {% for (l, label) in letters %}
+        <a href="/authors?letter={{ l }}"{% if l.as_str() == letter.as_str() %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+
     <section id="authors-table">
         {% if authors.is_empty() %}
         {% if search_term.is_empty() %}
-        <p class="search-prompt">Start typing to search {{ total_count }} authors by name.</p>
+        {% if letter.is_empty() %}
+        <p class="search-prompt">Start typing to search {{ total_count }} authors by name, or browse by family name above.</p>
+        {% else %}
+        <h2 class="author-index-heading">{{ letter|upper }} <small>{{ index_authors.len() }} authors</small></h2>
+        <ul class="author-index">
+            {% for a in index_authors %}
+            <li><a href="/authors/{{ a.slug }}" class="author-link">{{ a.full_name }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
         {% else %}
         <p>No authors matching "{{ search_term }}".</p>
         {% endif %}

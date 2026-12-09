@@ -83,6 +83,48 @@ struct ConferenceDetail {
     business_meeting: Option<BusinessMeetingView>,
 }
 
+impl ConferenceDetail {
+    /// "QCrypt" rather than the stored "QCRYPT", for titles and prose.
+    fn display_venue(&self) -> &str {
+        crate::handlers::export::display_venue(&self.venue)
+    }
+
+    /// The page's `<meta name="description">`: "QIP 2026, Riga, Latvia, 24–30 January
+    /// 2026: 120 talks and 300 posters by 900 authors, 60 committee members. …"
+    fn meta_description(&self) -> String {
+        let mut s = format!("{} {}", self.display_venue(), self.year);
+        if !self.location.is_empty() {
+            s.push_str(&format!(", {}", self.location));
+        }
+        if !self.date_range.is_empty() {
+            s.push_str(&format!(", {}", self.date_range));
+        }
+        let mut parts = Vec::new();
+        if self.talk_count > 0 {
+            parts.push(format!("{} talks", self.talk_count));
+        }
+        if self.poster_count > 0 {
+            parts.push(format!("{} posters", self.poster_count));
+        }
+        let mut stats = parts.join(" and ");
+        if !stats.is_empty() && self.unique_author_count > 0 {
+            stats.push_str(&format!(" by {} authors", self.unique_author_count));
+        }
+        if self.committee_member_count > 0 {
+            if !stats.is_empty() {
+                stats.push_str(", ");
+            }
+            stats.push_str(&format!("{} committee members", self.committee_member_count));
+        }
+        if !stats.is_empty() {
+            s.push_str(": ");
+            s.push_str(&stats);
+        }
+        s.push_str(". Program, abstracts, speakers and committees on QuantumDB.");
+        s
+    }
+}
+
 /// Pre-formatted business-meeting figures for display. `stats` holds only the
 /// figures that were announced/recorded, in tile order; `notes` are the parsed
 /// `field: text` lines of the notes column, numbered by the tile they qualify.

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}{{ author.full_name }} — QuantumDB{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ crate::utils::public_base_url() }}/authors/{{ author.slug }}">{% endblock %}
 
 {% block extra_head %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
 

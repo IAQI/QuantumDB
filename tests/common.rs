@@ -47,5 +47,20 @@ pub fn create_test_app(pool: Pool<Postgres>) -> Router {
         .route("/sitemap.xml", get(handlers::web::sitemap_xml))
         .route("/llms.txt", get(handlers::web::llms_txt))
         .route("/google0bfcb07478a021f4.html", get(handlers::web::google_site_verification))
+        // HTML pages, under /web because the API above owns /authors at the root here
+        .nest(
+            "/web",
+            Router::new()
+                .route("/authors", get(handlers::web::authors_list))
+                .route("/authors/{id}", get(handlers::web::author_detail)),
+        )
+        // Auth-protected route, layered exactly as in main.rs (route_layer, so the
+        // fallback below is not behind auth)
+        .merge(
+            Router::new()
+                .route("/admin/refresh-stats", get(handlers::web::refresh_stats))
+                .route_layer(axum::middleware::from_fn(quantumdb::middleware::auth_middleware)),
+        )
+        .fallback(handlers::web::fallback)
         .with_state(pool)
 }

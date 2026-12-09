@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT slug as \"slug!\", updated_at FROM authors ORDER BY slug",
+  "query": "SELECT slug as \"slug!\", full_name FROM authors WHERE slug LIKE $1 || '%' ORDER BY slug",
   "describe": {
     "columns": [
       {
@@ -10,17 +10,19 @@
       },
       {
         "ordinal": 1,
-        "name": "updated_at",
-        "type_info": "Timestamptz"
+        "name": "full_name",
+        "type_info": "Text"
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Text"
+      ]
     },
     "nullable": [
       false,
       false
     ]
   },
-  "hash": "ca93fdb02a670cb1f460e615296272f18a537c895fd8be22cd40d604ac36f010"
+  "hash": "a7998fd1642bf4af7f4d764190797c9e2c11506a5878fc89f93baefb09eb11fe"
 }
