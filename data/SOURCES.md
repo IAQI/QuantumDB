@@ -165,6 +165,7 @@ Paths are relative to the local static mirrors: `~/Web/qcrypt.iaqi.org/` (QCrypt
 | 2013 | `2013/qip2013.pdf` (PC-chair report) | talk_submissions=167, talks_accepted=33 (9 featured), posters_submitted=170, posters_accepted=150 |
 | 2019 | `2019/qip2019_accepted_posters.pdf` (poster list); `2019/qip2019_attendees_list.pdf` (roster) | posters_accepted=310 |
 | 2023 | `2023/` site (per-fact inline provenance) | registered_participants=1000, talk_submissions=500 |
+| 2027 | Pre-conference (2026-12-16): figure reported by the PC's technical operations chair; live site <https://qipconference.org/2027/accepted-papers/>, `accepted-posters/` | talk_submissions=1366 (organizer_report), talks_accepted=224 (207 talk + 17 plenary submissions), acceptance_rate=16.4 (derived 224/1366), posters_accepted=888 (poster-only server) |
 
 No dedicated QIP business-meeting slide decks were archived; pre-2014 stats come
 from PC-chair intro letters embedded in the program booklets.
@@ -201,6 +202,38 @@ counts (443 submissions / 87 talks / 8 With Proceedings).
 Scraper: `tools/one_off/historical/scrape_qip_historical.py` (archived;
 data already populated). The modular replacement is
 `tools/scrapers/committees/qip.py`.
+
+## 2027 — Singapore (National University of Singapore)
+
+Pre-conference snapshot (taken 2026-12-16; the conference runs 20–26 Feb 2027:
+tutorials Sat 20, AI day Sun 21, main programme Mon 22–Fri 26). No
+`qip.iaqi.org/2027/` mirror exists yet, so the sources are the Hugo website's
+own repository (local clone `~/Web/qip-website`, live at
+<https://qipconference.org/2027/>), read by
+`tools/one_off/conf2027/convert_qip_2027.py`:
+
+| CSV | Source in the website repo |
+|-----|----------------------------|
+| `committees.csv` | `content/2027/team/_index.md` (steering, topic chairs, technical operations chair, PC members, administrative team) + `team/pcchairs/`, `team/core/` |
+| `talks.csv` | `data/accepted-papers-2027.json` (224 submissions) + `content/2027/{speakers,sessions}/{invited,tutorial,AI_day}/` |
+| `posters.csv` | `data/posters-2027.json` (888 posters; separate poster-only HotCRP, so its pids are another numbering) |
+
+- Never read: `private_data/` (raw HotCRP exports with personal data).
+- `team/steering/*.md` is not rendered by the site (another conference's steering
+  committee) and is ignored. The 9 topic chairs are `area_chair` with
+  `role_title = Topic Chair (<topic>)`.
+- Merged submissions keep one row each, tagged `AcceptedAsMerge: merged talk
+  (#a/#b) sharing one slot` (as for 2026). All 17 plenaries are `plenary_short`:
+  every plenary slot in the draft schedule is a "Short Plenary".
+- No schedule, presenters or videos yet. Preskill's keynote and Meiburg's AI-day
+  talk have title `TBA`. The AI-day panel (Kretschmer, Vasconcelos) is one
+  `invited` row, "AI discussion".
+- Author names are mapped to the repo's existing spelling (surname + first given
+  name; tagged `name: <site> -> <repo>` in `notes`), plus a few nickname fixes in
+  the script's `NAME_FIXES` (e.g. Gregory Meyer → Gregory D. Kahanamoku-Meyer).
+  Further variants are in `data/author_aliases.csv`.
+- 8 posters share a title with an accepted talk (submitted to both servers);
+  they are tagged `also accepted as a talk`.
 
 ## 2026 — Riga (University of Latvia)
 

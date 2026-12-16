@@ -1,0 +1,5 @@
+venue,year,field,value,source_type,source_url,source_date,notes
+QIP,2027,talk_submissions,1366,organizer_report,,2026-12-16,total talk submissions (talk HotCRP server); reported by the PC's technical operations chair
+QIP,2027,talks_accepted,224,conference_website,https://qipconference.org/2027/accepted-papers/,2026-12-16,accepted submissions: 207 talk + 17 plenary; 72 of them share slots as merged talks
+QIP,2027,acceptance_rate,16.4,organizer_report,,2026-12-16,derived 224/1366
+QIP,2027,posters_accepted,888,conference_website,https://qipconference.org/2027/accepted-posters/,2026-12-16,accepted on the separate poster-only server

@@ -144,11 +144,13 @@ def session_page(slug):
 class NameIndex:
     """(surname, first initial) -> full names seen in the repo's other CSVs."""
 
-    def __init__(self):
+    def __init__(self, skip='qcrypt_2026'):
+        """``skip``: the conference folder being built (its own CSVs are not
+        evidence of how the repo spells a name)."""
         self.idx = defaultdict(set)
         self.freq = Counter()
         for f in DATA.glob('*/*.csv'):
-            if f.parent.name == 'qcrypt_2026':
+            if f.parent.name == skip:
                 continue
             with f.open(newline='', encoding='utf-8') as fh:
                 for r in csv.DictReader(fh):
