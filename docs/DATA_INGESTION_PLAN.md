@@ -189,7 +189,7 @@ CSV row counts exclude the header. Talk-row sub-counts are
 `(rows / sched_date populated / sched_time populated / video_url / youtube_id)`.
 Committees count is row count.
 
-### QIP (1998–2026 seeded; no proceedings/workshop tracks)
+### QIP (1998–2027 seeded; no proceedings/workshop tracks)
 
 | Year | Committees | Talks (rows / date / time / video / yt) | Status |
 |------|-----------:|----------------------------------------|--------|
@@ -222,6 +222,7 @@ Committees count is row count.
 | 2024 | 85 | 131 (20/16/0/0) | partial schedule |
 | 2025 |  – | – | not seeded |
 | 2026 | 154 | 164 (158/158/154/154) | ✓ JSON-backed talks; videos + speaker check from YouTube descriptions (2026-10-29); 4 tutorials + 2 invited added |
+| 2027 | 209 | 231 (0/0/0/0) + 888 posters | pre-conference (Feb 2027): accepted talks/posters, committees, invited/tutorial/AI-day speakers from the website repo (`tools/one_off/conf2027/`); no schedule, presenters or videos yet |
 
 ### QCrypt (2011–2024 seeded; 2025/2026 CSVs present; no proceedings/workshop)
 
@@ -341,6 +342,7 @@ source and writes CSV with the verification protocol (rows tagged
 | 2024 | 131 talks but only 20 have dates | claude-direct | re-extract schedule from HotCRP mirror |
 | 2025 | not seeded | seed conference + scraper or claude-direct | once archive is available |
 | 2026 | 158 talks ✓ (JSON-backed via `tools/one_off/qip2026/`); 6 missing schedule; posters pending | JSON conversion (existing pipeline) + website schedule refresh | Talks come from `qip2026-data.json` (158 papers) — fully reliable. Posters will arrive as separate JSON later. Schedule extraction from `qip_2026_schedule.html` is the only un-reliable bit; needs a re-scrape if the website has been updated since the snapshot, plus claude-direct fill for the 6 unscheduled talks. |
+| 2027 | schedule (date/time/session), presenters, Preskill + Meiburg titles, Magniez abstract, videos | re-run `tools/one_off/conf2027/convert_qip_2027.py` once the site publishes them | 224 accepted talk submissions (17 plenary, 72 in merged slots) from `data/accepted-papers-2027.json`; 888 posters from `data/posters-2027.json` (no abstracts); the draft schedule is an image with numbered slots only |
 
 ### QCrypt
 

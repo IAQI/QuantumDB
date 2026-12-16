@@ -4,10 +4,14 @@
 --                snapshot when the original domain is offline), matching the
 --                curated "original website" column on https://qip.iaqi.org/previousqips
 -- archive_url  = the IAQI static copy (https://qip.iaqi.org/<year>/), or NULL
---                when no local mirror exists (2022).
+--                when no local mirror exists (2022, 2027).
 INSERT INTO conferences (venue, year, start_date, end_date, city, country, country_code, is_virtual, is_hybrid, venue_name, website_url,
     archive_url, archive_organizers_url, archive_pc_url, archive_steering_url, archive_program_url,
     creator, modifier) VALUES
+('QIP', 2027, DATE '2027-02-20', DATE '2027-02-26', 'Singapore', 'Singapore', 'SG', false, false, 'National University of Singapore', 'https://qipconference.org/2027/',
+    NULL,
+    NULL, NULL, NULL, NULL,
+    'system', 'system'),
 ('QIP', 2026, DATE '2026-01-26', DATE '2026-01-30', 'Riga', 'Latvia', 'LV', false, false, 'University of Latvia', 'https://qip2026.lu.lv',
     'https://qip.iaqi.org/2026/',
     'https://qip.iaqi.org/2026/about/local-organizing-team/',
