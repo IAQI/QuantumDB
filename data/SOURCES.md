@@ -165,6 +165,7 @@ Paths are relative to the local static mirrors: `~/Web/qcrypt.iaqi.org/` (QCrypt
 | 2013 | `2013/qip2013.pdf` (PC-chair report) | talk_submissions=167, talks_accepted=33 (9 featured), posters_submitted=170, posters_accepted=150 |
 | 2019 | `2019/qip2019_accepted_posters.pdf` (poster list); `2019/qip2019_attendees_list.pdf` (roster) | posters_accepted=310 |
 | 2023 | `2023/` site (per-fact inline provenance) | registered_participants=1000, talk_submissions=500 |
+| 2027 | Pre-conference (2026-12-16): figure reported by the PC's technical operations chair; live site <https://qipconference.org/2027/accepted-papers/>, `accepted-posters/` | talk_submissions=1366 (organizer_report), talks_accepted=224 (207 talk + 17 plenary submissions), acceptance_rate=16.4 (derived 224/1366), posters_accepted=888 (poster-only server) |
 
 No dedicated QIP business-meeting slide decks were archived; pre-2014 stats come
 from PC-chair intro letters embedded in the program booklets.

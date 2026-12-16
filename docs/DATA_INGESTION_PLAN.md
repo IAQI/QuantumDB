@@ -222,7 +222,7 @@ Committees count is row count.
 | 2024 | 85 | 131 (20/16/0/0) | partial schedule |
 | 2025 |  – | – | not seeded |
 | 2026 | 154 | 164 (158/158/154/154) | ✓ JSON-backed talks; videos + speaker check from YouTube descriptions (2026-10-29); 4 tutorials + 2 invited added |
-| 2027 | 209 | 231 (0/0/0/0) + 888 posters | pre-conference (Feb 2027): accepted talks/posters, committees, invited/tutorial/AI-day speakers from the website repo (`tools/one_off/conf2027/`); no schedule, presenters or videos yet |
+| 2027 | 209 | 231 (0/0/0/0) + 888 posters | pre-conference (Feb 2027): 1366 talk submissions; accepted talks/posters, committees, invited/tutorial/AI-day speakers from the website repo (`tools/one_off/conf2027/`); no schedule, presenters or videos yet |
 
 ### QCrypt (2011–2024 seeded; 2025/2026 CSVs present; no proceedings/workshop)
 
